@@ -17,10 +17,21 @@ $updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
 New-Item -ItemType Directory -Force -Path $updateDir | Out-Null
 $updateScript = Join-Path $updateDir 'update.ps1'
 $archiveScript = Join-Path $updateDir 'sync-archive.ps1'
+$bridgeScript = Join-Path $updateDir 'archive-bridge.ps1'
+$bridgeConfig = Join-Path $updateDir 'archive-bridge.json'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'update.ps1') -Destination $updateScript -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'sync-archive.ps1') -Destination $archiveScript -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'archive-bridge.ps1') -Destination $bridgeScript -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'catalog.json') -Destination (Join-Path $updateDir 'catalog.json') -Force
 @{spicetify=$spice;extensions=$extensions} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $updateDir 'update.json') -Encoding UTF8
+if (-not (Test-Path -LiteralPath $bridgeConfig)) {
+    $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
+    $probe.Start()
+    try { $port = $probe.LocalEndpoint.Port } finally { $probe.Stop() }
+    $token = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+    $json = @{port=$port;token=$token} | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($bridgeConfig,$json)
+}
 & $archiveScript -Extensions $extensions
 
 Copy-Item -LiteralPath $source -Destination $dest -Force
@@ -40,5 +51,14 @@ $action = New-ScheduledTaskAction -Execute $powershell -Argument $arguments
 $triggers = @(New-ScheduledTaskTrigger -AtLogOn -User $user.Name; New-ScheduledTaskTrigger -Daily -At '12:00')
 $taskSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $triggers -Principal $principal -Settings $taskSettings -Force | Out-Null
+$bridgeTask = 'F_ckCencorSpotify Archive ' + $user.User.Value
+$existing = Get-ScheduledTask -TaskName $bridgeTask -ErrorAction SilentlyContinue
+if ($existing -and $existing.State -eq 'Running') { Stop-ScheduledTask -InputObject $existing }
+$bridgeArgs = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $bridgeScript + '"'
+$bridgeAction = New-ScheduledTaskAction -Execute $powershell -Argument $bridgeArgs
+$bridgeTrigger = New-ScheduledTaskTrigger -AtLogOn -User $user.Name
+$bridgeSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName $bridgeTask -Action $bridgeAction -Trigger $bridgeTrigger -Principal $principal -Settings $bridgeSettings -Force | Out-Null
+Start-ScheduledTask -TaskName $bridgeTask
 
 Write-Host "Installed. Restart Spotify if needed; click Spotify Uncensor in the top bar." -ForegroundColor Green

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Extensions)
+param([Parameter(Mandatory=$true)][string]$Extensions,[string]$TrackKey,[switch]$UseCache)
 
 $ErrorActionPreference = 'Stop'
 $encoding = New-Object Text.UTF8Encoding($false)
@@ -9,6 +9,7 @@ $catalogFile = Join-Path $root 'catalog.json'
 $source = 'https://raw.githubusercontent.com/Svertem/F_ckCencorSpotify/main/catalog.json?archive=' +
     [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 try {
+    if ($UseCache) { throw 'Use the current index first.' }
     $response = Invoke-WebRequest -UseBasicParsing -Uri $source -TimeoutSec 12
     $json = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
     $catalog = $json | ConvertFrom-Json
@@ -26,9 +27,14 @@ $folderJson = ConvertTo-Json -InputObject $library -Compress
 $catalogJson = ConvertTo-Json -InputObject $catalog -Depth 12 -Compress
 $scriptText = 'globalThis.__spotifyUncensorArchiveFolder = ' + $folderJson + ';' +
     'globalThis.__spotifyUncensorArchiveCatalog = ' + $catalogJson + ';'
+$bridgeFile = Join-Path $root 'archive-bridge.json'
+if (Test-Path -LiteralPath $bridgeFile) {
+    $scriptText += 'globalThis.__spotifyUncensorArchiveBridge = ' + [IO.File]::ReadAllText($bridgeFile) + ';'
+}
 if (-not (Test-Path -LiteralPath $companion) -or [IO.File]::ReadAllText($companion) -cne $scriptText) {
     [IO.File]::WriteAllText($companion,$scriptText,$encoding)
 }
+if (-not $TrackKey) { return }
 
 function Write-TagFrame($stream,[string]$id,[byte[]]$payload) {
     $stream.Write([Text.Encoding]::ASCII.GetBytes($id),0,4)
@@ -91,21 +97,27 @@ function Save-Track($entry,$release,[string]$destination) {
 }
 
 $hasher=[Security.Cryptography.SHA256]::Create()
+$found = $false
 try {
     foreach ($release in $catalog.releases) {
         if (-not $release.artistName -or -not $release.title) { continue }
         foreach ($entry in $release.tracks) {
+            $key=if($entry.spotify){$entry.spotify}else{$entry.archiveId}
+            if ($key -cne $TrackKey) { continue }
             if (-not $entry.title -or $entry.audio -notmatch '^https://(?:raw\.githubusercontent\.com/(?:fcensor-data|Svertem)/[^#]+|cdn\.livemuz\.com/music/tracks/[0-9]+/[a-zA-Z0-9_-]+\.mp3)$') { continue }
             $identity = "$($release.artist)|$($release.title)|$($entry.title)"
             $fileId = [BitConverter]::ToString($hasher.ComputeHash($encoding.GetBytes($identity))).Replace('-','').ToLowerInvariant()
             $path = Join-Path $library ($fileId + '.mp3')
             $stamp = Join-Path $root ($fileId + '.source')
             $revision = "$($entry.audio)|$($release.artistName)|$($entry.position)|$($release.cover)"
-            if ((Test-Path -LiteralPath $path) -and (Test-Path -LiteralPath $stamp) -and [IO.File]::ReadAllText($stamp) -ceq $revision) { continue }
-            try {
+            if (-not ((Test-Path -LiteralPath $path) -and (Test-Path -LiteralPath $stamp) -and [IO.File]::ReadAllText($stamp) -ceq $revision)) {
                 Save-Track $entry $release $path
                 [IO.File]::WriteAllText($stamp,$revision,$encoding)
-            } catch { Write-Warning "Archive download failed: $($entry.title). $($_.Exception.Message)" }
+            }
+            $found = $true
+            break
         }
+        if ($found) { break }
     }
 } finally { $hasher.Dispose() }
+if (-not $found) { throw 'Archive entry is not in the approved catalog.' }

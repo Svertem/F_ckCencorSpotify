@@ -14,14 +14,16 @@ $dest = Join-Path (Join-Path (Split-Path -Parent $configPath) 'Extensions') 'spo
 if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest }
 $companion = Join-Path (Split-Path -Parent $dest) 'spotify-uncensor-library.js'
 if (Test-Path -LiteralPath $companion) { Remove-Item -LiteralPath $companion }
-$taskName = 'F_ckCencorSpotify Update ' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-$task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-if ($task) {
-    Stop-ScheduledTask -InputObject $task -ErrorAction SilentlyContinue
-    Unregister-ScheduledTask -InputObject $task -Confirm:$false
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+foreach ($taskName in "F_ckCencorSpotify Update $sid","F_ckCencorSpotify Archive $sid") {
+    $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+    if ($task) {
+        Stop-ScheduledTask -InputObject $task -ErrorAction SilentlyContinue
+        Unregister-ScheduledTask -InputObject $task -Confirm:$false
+    }
 }
 $updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
-foreach ($name in 'update.ps1','update.json','sync-archive.ps1','catalog.json') {
+foreach ($name in 'update.ps1','update.json','sync-archive.ps1','catalog.json','archive-bridge.ps1','archive-bridge.json') {
     $file = Join-Path $updateDir $name
     if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
 }
