@@ -29,6 +29,21 @@ assert.notEqual(C.titleKey('Песня (Slowed)'),C.titleKey('Песня'));
 const md='## Подменяемые треки\n| | [Песня](https://music.yandex.ru/track/1) | [Исполнитель](https://music.yandex.ru/artist/2) |\n## Подменяемые альбомы\n| | [Другое](https://music.yandex.ru/track/3) | [A](https://music.yandex.ru/artist/4) |';
 const rows=C.parseCatalog(md);
 assert.deepEqual(rows,[['Песня',['Исполнитель']]]);
+const sourceUrl='https://raw.githubusercontent.com/fcensor-data/FkCensorData/main/tracks/1?v=4';
+const manifest={sources:[{tracksStorages:[
+  {urlTemplate:'raw.githubusercontent.com/fcensor-data/FkCensorData/main/tracks/%%',trackIds:[{id:1,v:4,durationMs:180000}]},
+  {tracks:{2:'https://example.com/untrusted.mp3'}}
+]}]};
+assert.deepEqual(C.parseAudioCatalog(md,manifest),[['Песня',['Исполнитель'],sourceUrl,180000]]);
+const artist='spotify:artist:4h8pGxEIOi7j4me1yhYxlD';
+const community=C.parseCommunity({version:1,replacements:[{spotify:uri(1),audio:sourceUrl},{spotify:uri(2),target:uri(3)}],
+  releases:[{artist,title:'Архив',tracks:[{title:'Оригинал',audio:sourceUrl},{title:'Ссылка',source:'https://example.com/track'},
+    {title:'Недопустимый адрес',source:'javascript:alert(1)'}]}]});
+assert.equal(community.replacements.get(uri(1)).url,sourceUrl);
+assert.equal(community.replacements.get(uri(2)).target,uri(3));
+assert.equal(community.releases.get(artist)[0].tracks.length,2);
+assert.ok(C.parseCommunity(require('./catalog.json')).releases.get(artist).some(release =>
+  release.tracks.some(track => track.title === 'Номера' && track.url)));
 assert.equal(C.isCatalogTrack({name:'Песня',artists:[{name:'Исполнитель'}]},C.createIndex(rows)),true);
 assert.equal(C.isCatalogTrack({name:'Песня',artists:[{name:'Другой'}]},C.createIndex(rows)),false);
 const src=track(1);

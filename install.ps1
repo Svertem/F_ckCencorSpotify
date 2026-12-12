@@ -1,19 +1,38 @@
+param([switch]$NoRestart)
+
 $ErrorActionPreference = 'Stop'
-try {
-    $spice = Get-Command spicetify -ErrorAction Stop
-} catch {
+$command = Get-Command spicetify -ErrorAction SilentlyContinue
+$spice = if ($command) { $command.Source } else { Join-Path $env:LOCALAPPDATA 'spicetify\spicetify.exe' }
+if (-not (Test-Path -LiteralPath $spice -PathType Leaf)) {
     Write-Host "Spicetify not found. Install it first: https://spicetify.app/docs/getting-started/" -ForegroundColor Yellow
     exit 1
 }
-$configPath = (& spicetify -c | Select-Object -Last 1).Trim()
+$configPath = (& $spice -c | Select-Object -Last 1).Trim()
 if ($LASTEXITCODE -ne 0 -or -not $configPath) { throw 'Unable to locate Spicetify config.' }
 $extensions = Join-Path (Split-Path -Parent $configPath) 'Extensions'
 New-Item -ItemType Directory -Force -Path $extensions | Out-Null
 $source = Join-Path $PSScriptRoot 'spotify-uncensor.js'
 $dest = Join-Path $extensions 'spotify-uncensor.js'
 Copy-Item -LiteralPath $source -Destination $dest -Force
-& spicetify config extensions spotify-uncensor.js
+& $spice config extensions spotify-uncensor.js
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify configuration failed.' }
-& spicetify apply
+if ($NoRestart) { & $spice -n apply } else { & $spice apply }
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify apply failed. If this is your first install, run spicetify backup apply and retry.' }
+
+$updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
+New-Item -ItemType Directory -Force -Path $updateDir | Out-Null
+$updateScript = Join-Path $updateDir 'update.ps1'
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'update.ps1') -Destination $updateScript -Force
+@{spicetify=$spice;extensions=$extensions} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $updateDir 'update.json') -Encoding UTF8
+
+$user = [Security.Principal.WindowsIdentity]::GetCurrent()
+$taskName = 'F_ckCencorSpotify Update ' + $user.User.Value
+$principal = New-ScheduledTaskPrincipal -UserId $user.Name -LogonType Interactive -RunLevel Limited
+$arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $updateScript + '"'
+$powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$action = New-ScheduledTaskAction -Execute $powershell -Argument $arguments
+$triggers = @(New-ScheduledTaskTrigger -AtLogOn -User $user.Name; New-ScheduledTaskTrigger -Daily -At '12:00')
+$taskSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $triggers -Principal $principal -Settings $taskSettings -Force | Out-Null
+
 Write-Host "Installed. Restart Spotify if needed; click Spotify Uncensor in the top bar." -ForegroundColor Green

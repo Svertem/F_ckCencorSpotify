@@ -1,11 +1,24 @@
 $ErrorActionPreference = 'Stop'
-Get-Command spicetify -ErrorAction Stop | Out-Null
-$configPath = (& spicetify -c | Select-Object -Last 1).Trim()
+$command = Get-Command spicetify -ErrorAction SilentlyContinue
+$spice = if ($command) { $command.Source } else { Join-Path $env:LOCALAPPDATA 'spicetify\spicetify.exe' }
+if (-not (Test-Path -LiteralPath $spice -PathType Leaf)) { throw 'Spicetify not found.' }
+$configPath = (& $spice -c | Select-Object -Last 1).Trim()
 if ($LASTEXITCODE -ne 0 -or -not $configPath) { throw 'Unable to locate Spicetify config.' }
-& spicetify config extensions spotify-uncensor.js-
+& $spice config extensions spotify-uncensor.js-
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify configuration failed.' }
-& spicetify apply
+& $spice apply
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify apply failed; extension file kept.' }
 $dest = Join-Path (Join-Path (Split-Path -Parent $configPath) 'Extensions') 'spotify-uncensor.js'
 if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest }
+$taskName = 'F_ckCencorSpotify Update ' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+if ($task) {
+    Stop-ScheduledTask -InputObject $task -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -InputObject $task -Confirm:$false
+}
+$updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
+foreach ($name in 'update.ps1','update.json') {
+    $file = Join-Path $updateDir $name
+    if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
+}
 Write-Host 'Spotify Uncensor removed. Other extensions were not changed.' -ForegroundColor Green

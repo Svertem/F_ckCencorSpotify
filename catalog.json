@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "replacements": [],
+  "releases": [
+    {
+      "artist": "spotify:artist:4h8pGxEIOi7j4me1yhYxlD",
+      "title": "ЁП",
+      "tracks": [
+        {
+          "title": "Номера",
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_16/refs/heads/main/tracks/600000001000231?v=1795970727",
+          "source": "https://soundcloud.com/lspolegi/nomera1"
+        }
+      ]
+    },
+    {
+      "artist": "spotify:artist:1hKtAocjfjS9OpOmI4hmSo",
+      "title": "Не разлей вода",
+      "tracks": [
+        {
+          "title": "Я нашёл тебя в даркнете",
+          "audio": "https://cdn.livemuz.com/music/tracks/53600/141287_98983c65-ia-nashel-tebia-v-darknete.mp3",
+          "source": "https://livemuz.com/song/frendzona-ia-nashel-tebia-v-darknete/"
+        }
+      ]
+    }
+  ]
+}
