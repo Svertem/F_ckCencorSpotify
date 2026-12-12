@@ -4,6 +4,11 @@ $ErrorActionPreference = 'Stop'
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'update.json') -Raw | ConvertFrom-Json
 $extension = Join-Path $config.extensions 'spotify-uncensor.js'
 if (-not (Test-Path -LiteralPath $extension -PathType Leaf)) { exit 0 }
+$archiveScript = Join-Path $PSScriptRoot 'sync-archive.ps1'
+if (Test-Path -LiteralPath $archiveScript) {
+    try { & $archiveScript -Extensions $config.extensions }
+    catch { Write-Warning "Archive sync failed: $($_.Exception.Message)" }
+}
 
 $current = [regex]::Match([IO.File]::ReadAllText($extension), "const VERSION = '(\d+\.\d+\.\d+)';")
 if (-not $current.Success) { throw 'Installed version not found.' }

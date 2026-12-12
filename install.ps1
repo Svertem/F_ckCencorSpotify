@@ -13,17 +13,23 @@ $extensions = Join-Path (Split-Path -Parent $configPath) 'Extensions'
 New-Item -ItemType Directory -Force -Path $extensions | Out-Null
 $source = Join-Path $PSScriptRoot 'spotify-uncensor.js'
 $dest = Join-Path $extensions 'spotify-uncensor.js'
+$updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
+New-Item -ItemType Directory -Force -Path $updateDir | Out-Null
+$updateScript = Join-Path $updateDir 'update.ps1'
+$archiveScript = Join-Path $updateDir 'sync-archive.ps1'
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'update.ps1') -Destination $updateScript -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'sync-archive.ps1') -Destination $archiveScript -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'catalog.json') -Destination (Join-Path $updateDir 'catalog.json') -Force
+@{spicetify=$spice;extensions=$extensions} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $updateDir 'update.json') -Encoding UTF8
+& $archiveScript -Extensions $extensions
+
 Copy-Item -LiteralPath $source -Destination $dest -Force
+& $spice config extensions spotify-uncensor-library.js
+if ($LASTEXITCODE -ne 0) { throw 'Spicetify archive configuration failed.' }
 & $spice config extensions spotify-uncensor.js
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify configuration failed.' }
 if ($NoRestart) { & $spice -n apply } else { & $spice apply }
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify apply failed. If this is your first install, run spicetify backup apply and retry.' }
-
-$updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
-New-Item -ItemType Directory -Force -Path $updateDir | Out-Null
-$updateScript = Join-Path $updateDir 'update.ps1'
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'update.ps1') -Destination $updateScript -Force
-@{spicetify=$spice;extensions=$extensions} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $updateDir 'update.json') -Encoding UTF8
 
 $user = [Security.Principal.WindowsIdentity]::GetCurrent()
 $taskName = 'F_ckCencorSpotify Update ' + $user.User.Value

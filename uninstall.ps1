@@ -6,10 +6,14 @@ $configPath = (& $spice -c | Select-Object -Last 1).Trim()
 if ($LASTEXITCODE -ne 0 -or -not $configPath) { throw 'Unable to locate Spicetify config.' }
 & $spice config extensions spotify-uncensor.js-
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify configuration failed.' }
+& $spice config extensions spotify-uncensor-library.js-
+if ($LASTEXITCODE -ne 0) { throw 'Spicetify archive configuration failed.' }
 & $spice apply
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify apply failed; extension file kept.' }
 $dest = Join-Path (Join-Path (Split-Path -Parent $configPath) 'Extensions') 'spotify-uncensor.js'
 if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest }
+$companion = Join-Path (Split-Path -Parent $dest) 'spotify-uncensor-library.js'
+if (Test-Path -LiteralPath $companion) { Remove-Item -LiteralPath $companion }
 $taskName = 'F_ckCencorSpotify Update ' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
 if ($task) {
@@ -17,7 +21,7 @@ if ($task) {
     Unregister-ScheduledTask -InputObject $task -Confirm:$false
 }
 $updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
-foreach ($name in 'update.ps1','update.json') {
+foreach ($name in 'update.ps1','update.json','sync-archive.ps1','catalog.json') {
     $file = Join-Path $updateDir $name
     if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
 }
