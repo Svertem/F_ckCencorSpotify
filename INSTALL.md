@@ -1,7 +1,7 @@
 # Установка на Windows
 
 1. Установи настольный Spotify и [Spicetify](https://spicetify.app/docs/getting-started/).
-2. Скачай `F_ckCencorSpotify-v0.2.3-Windows.zip` из [релизов](https://github.com/Svertem/F_ckCencorSpotify/releases/latest).
+2. Скачай Windows ZIP из [последнего релиза](https://github.com/Svertem/F_ckCencorSpotify/releases/latest).
 3. Распакуй архив целиком и запусти `install.bat`.
 4. Открой Spotify. В верхней панели появится кнопка **Spotify Uncensor**. Известные замены включены по умолчанию.
 
