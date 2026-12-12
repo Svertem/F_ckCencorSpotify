@@ -35,3 +35,9 @@
 ## Благодарности
 
 [F_ckCensor](https://github.com/S4YN3X/F_ckCensor) за идею, [FkCensorData](https://github.com/fcensor-data/FkCensorData) за базу оригиналов.
+
+## Дисклеймер
+
+F_ckCencorSpotify — независимый проект для настольного Spotify. Расширение работает через Spicetify. После обновления Spotify может понадобиться применить настройки Spicetify заново.
+
+Аудиозаписи загружаются с внешних площадок. Права на записи и обложки принадлежат их правообладателям.
