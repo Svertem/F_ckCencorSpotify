@@ -6,7 +6,7 @@ const track=(n,extra={})=>({uri:uri(n),name:'Тест',artists:[{name:'Испо�
 const graph=t=>({item:{data:{uri:t.uri,name:t.name,artists:{items:t.artists.map(a=>({profile:a}))},contentRating:{label:t.explicit?'EXPLICIT':'NONE'},duration:{totalMilliseconds:t.duration_ms},playability:{playable:true},albumOfTrack:{name:'Альбом'}}}});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setup(settings,initial,search=async()=>[],localAudio={}) {
-  const calls=[],notices=[],listeners={},storage={};
+  const calls=[],notices=[],listeners={},storage={},menuItems=new Map();
   const nativeVolumes=[],audioPlays=[];
   const playback={
     volume:0.5,
@@ -32,13 +32,20 @@ function setup(settings,initial,search=async()=>[],localAudio={}) {
       Platform:{PlaybackAPI:playback},
       CosmosAsync:{get:async()=>{throw Error('not used');}},
       GraphQL:{Definitions:{searchTracks:'searchTracks'},Request:async()=>({data:{searchV2:{tracksV2:{items:(await search()).map(graph)}}}})},
-      ContextMenu:{Item:class{register(){}}},Topbar:{Button:class{}},
+      ContextMenu:{Item:class{
+        constructor(label,action,visible){this.label=label;this.visible=visible;}
+        register(){menuItems.set(this.label,this.visible);}
+      }},Topbar:{Button:class{}},
       LocalStorage:{get:k=>k.endsWith('settings:v1')?JSON.stringify(settings):storage[k],set:(k,v)=>storage[k]=v},showNotification:m=>notices.push(m)}};
   vm.runInNewContext(code,context);
-  return {calls,notices,nativeVolumes,audioPlays,playback,change:t=>{context.Spicetify.Player.data.item=t;listeners.songchange();}};
+  return {calls,notices,nativeVolumes,audioPlays,playback,menuItems,change:t=>{context.Spicetify.Player.data.item=t;listeners.songchange();}};
 }
 (async()=>{
   let t=setup({mappings:{[uri(1)]:{target:uri(2)}}},track(1));
+  const showOriginalSearch=t.menuItems.get('Uncensor: найти оригинал');
+  assert.equal(showOriginalSearch([uri(1)]),true);
+  assert.equal(showOriginalSearch([uri(1),uri(2)]),false);
+  assert.equal(showOriginalSearch(['spotify:local:Artist:Album:Track:180']),false);
   await sleep(900);assert.deepEqual(t.calls,[uri(2)]);
   t=setup({inferredAuto:true},track(1),async()=>[track(2,{explicit:true})]);
   await sleep(900);assert.deepEqual(t.calls,[uri(2)]);
