@@ -6,12 +6,15 @@ $root = $PSScriptRoot
 $library = Join-Path $root 'Archive'
 New-Item -ItemType Directory -Force -Path $library | Out-Null
 $catalogFile = Join-Path $root 'catalog.json'
-$source = 'https://raw.githubusercontent.com/Svertem/F_ckCencorSpotify/main/catalog.json'
+$source = 'https://raw.githubusercontent.com/Svertem/F_ckCencorSpotify/main/catalog.json?archive=' +
+    [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 try {
     $response = Invoke-WebRequest -UseBasicParsing -Uri $source -TimeoutSec 12
     $json = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
     $catalog = $json | ConvertFrom-Json
-    if ($catalog.version -ne 1 -or $null -eq $catalog.releases) { throw 'Invalid archive catalog.' }
+    if ($catalog.version -ne 1 -or $catalog.archiveSchema -ne 1 -or $null -eq $catalog.releases) {
+        throw 'Invalid archive catalog.'
+    }
     [IO.File]::WriteAllText($catalogFile,$json,$encoding)
 } catch {
     if (-not (Test-Path -LiteralPath $catalogFile)) { throw }
@@ -20,7 +23,9 @@ try {
 
 $companion = Join-Path $Extensions 'spotify-uncensor-library.js'
 $folderJson = ConvertTo-Json -InputObject $library -Compress
-$scriptText = 'globalThis.__spotifyUncensorArchiveFolder = ' + $folderJson + ';'
+$catalogJson = ConvertTo-Json -InputObject $catalog -Depth 12 -Compress
+$scriptText = 'globalThis.__spotifyUncensorArchiveFolder = ' + $folderJson + ';' +
+    'globalThis.__spotifyUncensorArchiveCatalog = ' + $catalogJson + ';'
 if (-not (Test-Path -LiteralPath $companion) -or [IO.File]::ReadAllText($companion) -cne $scriptText) {
     [IO.File]::WriteAllText($companion,$scriptText,$encoding)
 }
