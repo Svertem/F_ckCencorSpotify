@@ -6,6 +6,7 @@ $root = $PSScriptRoot
 $library = Join-Path $root 'Archive'
 New-Item -ItemType Directory -Force -Path $library | Out-Null
 $catalogFile = Join-Path $root 'catalog.json'
+$indexFile = Join-Path $root 'archive-index.json'
 $source = 'https://raw.githubusercontent.com/Svertem/F_ckCencorSpotify/main/catalog.json?archive=' +
     [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 try {
@@ -21,12 +22,30 @@ try {
     if (-not (Test-Path -LiteralPath $catalogFile)) { throw }
     $catalog = [IO.File]::ReadAllText($catalogFile) | ConvertFrom-Json
 }
+$archiveIndex = $null
+if (-not $UseCache) {
+    try {
+        $response = Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/Svertem/F_ckCencorSpotify/main/archive-index.json' -TimeoutSec 12
+        $indexJson = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
+        $candidate = $indexJson | ConvertFrom-Json
+        if ($candidate.version -ne 1 -or $candidate.tracks.Count -lt 50) { throw 'Invalid archive index.' }
+        [IO.File]::WriteAllText($indexFile,$indexJson,$encoding)
+        $archiveIndex = $candidate
+    } catch {}
+}
+if (-not $archiveIndex -and (Test-Path -LiteralPath $indexFile)) {
+    $archiveIndex = [IO.File]::ReadAllText($indexFile) | ConvertFrom-Json
+}
 
 $companion = Join-Path $Extensions 'spotify-uncensor-library.js'
 $folderJson = ConvertTo-Json -InputObject $library -Compress
 $catalogJson = ConvertTo-Json -InputObject $catalog -Depth 12 -Compress
 $scriptText = 'globalThis.__spotifyUncensorArchiveFolder = ' + $folderJson + ';' +
     'globalThis.__spotifyUncensorArchiveCatalog = ' + $catalogJson + ';'
+if ($archiveIndex) {
+    $scriptText += 'globalThis.__spotifyUncensorArchiveIndex = ' +
+        (ConvertTo-Json -InputObject $archiveIndex -Depth 12 -Compress) + ';'
+}
 $bridgeFile = Join-Path $root 'archive-bridge.json'
 if (Test-Path -LiteralPath $bridgeFile) {
     $scriptText += 'globalThis.__spotifyUncensorArchiveBridge = ' + [IO.File]::ReadAllText($bridgeFile) + ';'
@@ -99,7 +118,15 @@ function Save-Track($entry,$release,[string]$destination) {
 $hasher=[Security.Cryptography.SHA256]::Create()
 $found = $false
 try {
-    foreach ($release in $catalog.releases) {
+    $releases = $catalog.releases
+    if ($TrackKey -match '^fk-[0-9]+$') {
+        $entry = $archiveIndex.tracks | Where-Object archiveId -CEQ $TrackKey | Select-Object -First 1
+        if ($entry) {
+            $releases = @(@{artist=$entry.artistName;artistName=$entry.artistName;title=$entry.albumName;
+                cover=$entry.cover;tracks=@($entry)})
+        } else { $releases = @() }
+    }
+    foreach ($release in $releases) {
         if (-not $release.artistName -or -not $release.title) { continue }
         foreach ($entry in $release.tracks) {
             $key=if($entry.spotify){$entry.spotify}else{$entry.archiveId}

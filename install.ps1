@@ -23,6 +23,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'update.ps1') -Destination $upda
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'sync-archive.ps1') -Destination $archiveScript -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'archive-bridge.ps1') -Destination $bridgeScript -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'catalog.json') -Destination (Join-Path $updateDir 'catalog.json') -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'archive-index.json') -Destination (Join-Path $updateDir 'archive-index.json') -Force
 @{spicetify=$spice;extensions=$extensions} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $updateDir 'update.json') -Encoding UTF8
 if (-not (Test-Path -LiteralPath $bridgeConfig)) {
     $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
