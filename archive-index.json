@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "revision": 1,
   "tracks": [
     {
       "archiveId": "fk-110945082",
@@ -35,7 +36,10 @@
       "albumName": "Еби меня, малышка",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_01/refs/heads/main/tracks/110945085",
       "durationMs": 119014,
-      "position": 4
+      "position": 4,
+      "featuredArtists": [
+        "17 SEVENTEEN"
+      ]
     },
     {
       "archiveId": "fk-110945087",
@@ -98,7 +102,10 @@
       "albumName": "Архив треков",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_01/refs/heads/main/tracks/600000001000000",
       "durationMs": 123768,
-      "position": 16
+      "position": 16,
+      "featuredArtists": [
+        "M00NCHILD"
+      ]
     },
     {
       "archiveId": "fk-600000001000001",
@@ -1358,7 +1365,10 @@
       "albumName": "Архив треков",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_12/refs/heads/main/tracks/600000001000145?v=1795866134",
       "durationMs": 220160,
-      "position": 3
+      "position": 3,
+      "featuredArtists": [
+        "Три дня дождя"
+      ]
     },
     {
       "archiveId": "fk-600000001000147",
@@ -1376,7 +1386,12 @@
       "albumName": "Архив треков",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_14/refs/heads/main/tracks/600000001000148?v=1795890775",
       "durationMs": 223295,
-      "position": null
+      "position": null,
+      "featuredArtists": [
+        "LYRIQ",
+        "MONA",
+        "тринадцать карат"
+      ]
     },
     {
       "archiveId": "fk-600000001000149",
@@ -1385,7 +1400,12 @@
       "albumName": "Архив треков",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_14/refs/heads/main/tracks/600000001000149?v=1795890977",
       "durationMs": 223295,
-      "position": 10
+      "position": 10,
+      "featuredArtists": [
+        "LYRIQ",
+        "MONA",
+        "тринадцать карат"
+      ]
     },
     {
       "archiveId": "fk-600000001000150",
@@ -1583,7 +1603,10 @@
       "albumName": "Архив треков",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_15/refs/heads/main/tracks/600000001000172?v=1795940961",
       "durationMs": 272850,
-      "position": 7
+      "position": 7,
+      "featuredArtists": [
+        "Smokepurpp"
+      ]
     },
     {
       "archiveId": "fk-600000001000173",
@@ -2276,7 +2299,10 @@
       "albumName": "Архив треков",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000252?v=1796375567",
       "durationMs": 241061,
-      "position": 7
+      "position": 7,
+      "featuredArtists": [
+        "i61"
+      ]
     },
     {
       "archiveId": "fk-600000001000253",
@@ -2285,7 +2311,10 @@
       "albumName": "Архив треков",
       "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000253?v=1796375568",
       "durationMs": 174815,
-      "position": 8
+      "position": 8,
+      "featuredArtists": [
+        "i61"
+      ]
     },
     {
       "archiveId": "fk-600000001000254",

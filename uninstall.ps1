@@ -23,7 +23,7 @@ foreach ($taskName in "F_ckCencorSpotify Update $sid","F_ckCencorSpotify Archive
     }
 }
 $updateDir = Join-Path $env:LOCALAPPDATA 'F_ckCencorSpotify'
-foreach ($name in 'update.ps1','update.json','sync-archive.ps1','catalog.json','archive-index.json','archive-bridge.ps1','archive-bridge.json') {
+foreach ($name in 'update.ps1','update.json','update-status.json','update-status.json.tmp','sync-archive.ps1','catalog.json','archive-index.json','archive-bridge.ps1','archive-bridge.json') {
     $file = Join-Path $updateDir $name
     if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
 }

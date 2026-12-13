@@ -1,13 +1,17 @@
 {
   "version": 1,
   "archiveSchema": 1,
+  "revision": 2,
   "replacements": [],
   "releases": [
     {
       "artist": "spotify:artist:4h8pGxEIOi7j4me1yhYxlD",
       "artistName": "ЛСП",
       "title": "ЁП",
-      "albums": ["spotify:album:3gTvWOdVtiuChk82XWKi0Y", "spotify:album:6P6UN8LM4apKi9Y3KcSY6I"],
+      "albums": [
+        "spotify:album:3gTvWOdVtiuChk82XWKi0Y",
+        "spotify:album:6P6UN8LM4apKi9Y3KcSY6I"
+      ],
       "cover": "https://music-avatars.music.yandex.net/get-music-content/4388221/0705bde7.a.18298826-1/m100x100",
       "tracks": [
         {
@@ -24,7 +28,9 @@
       "artist": "spotify:artist:1hKtAocjfjS9OpOmI4hmSo",
       "artistName": "ФРЕНДЗОНА",
       "title": "Не разлей вода",
-      "albums": ["spotify:album:0C1OoKVwFWz8Vbqjd6mMqf"],
+      "albums": [
+        "spotify:album:0C1OoKVwFWz8Vbqjd6mMqf"
+      ],
       "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6e/1c/79/6e1c7995-a72a-753c-4317-70652bcd9dd0/199806116104.jpg/160x160bb.jpg",
       "tracks": [
         {
@@ -34,6 +40,126 @@
           "durationMs": 228880,
           "audio": "https://cdn.livemuz.com/music/tracks/53600/141287_98983c65-ia-nashel-tebia-v-darknete.mp3",
           "source": "https://livemuz.com/song/frendzona-ia-nashel-tebia-v-darknete/"
+        }
+      ]
+    },
+    {
+      "artist": "spotify:artist:1pxLlPRiWRUBGdSOrVL4f0",
+      "artistName": "Kai Angel",
+      "title": "Отравлен тобой",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02743a7948cf84eec4415a2063",
+      "tracks": [
+        {
+          "title": "Отравлен тобой",
+          "spotify": "spotify:track:2J4NdRAGXmX7vWMiFHplJQ",
+          "position": 1,
+          "durationMs": 130775,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_16/refs/heads/main/tracks/600000001000229?v=1795965375",
+          "source": "https://open.spotify.com/track/2J4NdRAGXmX7vWMiFHplJQ"
+        }
+      ]
+    },
+    {
+      "artist": "spotify:artist:04pgbTmxJbzxlVSV0sHLAV",
+      "artistName": "Ноггано",
+      "title": "Лакшери",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0275ef2001d42f4f12fbbd7c78",
+      "albums": [
+        "spotify:album:2yL4SyRMqWJyJEjCVAP2pD",
+        "spotify:album:5eKoFYUFbWFD9lnDW82DJ8"
+      ],
+      "tracks": [
+        {
+          "title": "Собака съела товар",
+          "spotify": "spotify:track:705FfGGTuALG8vrjZb0bsw",
+          "position": 6,
+          "durationMs": 224374,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_16/refs/heads/main/tracks/600000001000235?v=1795982276"
+        },
+        {
+          "title": "Барыгу долбить",
+          "spotify": "spotify:track:15yqcM7mXnIh54m5xw4sLq",
+          "position": 9,
+          "durationMs": 235009,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_16/refs/heads/main/tracks/600000001000236?v=1795982277"
+        },
+        {
+          "title": "Ки'real",
+          "spotify": "spotify:track:45AQoV7gxY5E2ZE60UXdNe",
+          "position": 24,
+          "durationMs": 410807,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_16/refs/heads/main/tracks/600000001000234?v=1795982285"
+        }
+      ]
+    },
+    {
+      "artist": "spotify:artist:40K39pB88kdyIzoO62YNET",
+      "artistName": "LAZZY2WICE",
+      "title": "The Blind Victim",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021950017d20e9dc26a0a9a2d9",
+      "albums": [
+        "spotify:album:6CD3f2UPmcl4D0LBTV7T6x"
+      ],
+      "tracks": [
+        {
+          "title": "Arms Ripped Off",
+          "spotify": "spotify:track:3y9yGiWdQHeLtgD7qmRMEW",
+          "position": 1,
+          "durationMs": 136202,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000254?v=1796383896"
+        },
+        {
+          "title": "Scars and Burns",
+          "spotify": "spotify:track:6zY2201iuFY0Kafo6KzWqf",
+          "position": 2,
+          "durationMs": 118230,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000255?v=1796383896"
+        },
+        {
+          "title": "Thank God I'm Blind",
+          "spotify": "spotify:track:29ROmvEK8TGQJBweF6WQgq",
+          "position": 3,
+          "durationMs": 138762,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000256?v=1796383897"
+        },
+        {
+          "title": "Your Brains Are On the Walls",
+          "spotify": "spotify:track:2aHeucdZ4bOYiYBtLgGTK8",
+          "position": 4,
+          "durationMs": 132780,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000257?v=1796383897"
+        },
+        {
+          "title": "Do You Pray?",
+          "spotify": "spotify:track:3tdKNT3RVVNVCzOpWoZa1D",
+          "position": 5,
+          "durationMs": 121913,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000258?v=1796383898"
+        },
+        {
+          "title": "Closed Doors",
+          "spotify": "spotify:track:7pPIz0RzXU7etPyyGsRLrX",
+          "position": 6,
+          "durationMs": 149786,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000259?v=1796383898"
+        }
+      ]
+    },
+    {
+      "artist": "spotify:artist:0XNKQFs2Ewb3y0VsFUFc5l",
+      "artistName": "MORGENSHTERN",
+      "title": "12",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0213e913917f7ca390da5933cc",
+      "albums": [
+        "spotify:album:0wRqxfYXrBcDQGgmiuRKmL"
+      ],
+      "tracks": [
+        {
+          "title": "12",
+          "spotify": "spotify:track:2B9N1fCinwxEo89GcDGB5I",
+          "position": 1,
+          "durationMs": 197068,
+          "audio": "https://raw.githubusercontent.com/fcensor-data/FkCensorData_18/refs/heads/main/tracks/600000001000260?v=1796485161"
         }
       ]
     }

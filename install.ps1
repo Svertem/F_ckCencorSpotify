@@ -40,7 +40,7 @@ Copy-Item -LiteralPath $source -Destination $dest -Force
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify archive configuration failed.' }
 & $spice config extensions spotify-uncensor.js
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify configuration failed.' }
-if ($NoRestart) { & $spice -n apply } else { & $spice apply }
+& $spice -n apply
 if ($LASTEXITCODE -ne 0) { throw 'Spicetify apply failed. If this is your first install, run spicetify backup apply and retry.' }
 
 $user = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -61,5 +61,23 @@ $bridgeTrigger = New-ScheduledTaskTrigger -AtLogOn -User $user.Name
 $bridgeSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $bridgeTask -Action $bridgeAction -Trigger $bridgeTrigger -Principal $principal -Settings $bridgeSettings -Force | Out-Null
 Start-ScheduledTask -TaskName $bridgeTask
+
+$port = ([IO.File]::ReadAllText($bridgeConfig) | ConvertFrom-Json).port
+$bridgeReady = $false
+for ($attempt=0; $attempt -lt 20; $attempt++) {
+    $connection = [Net.Sockets.TcpClient]::new()
+    try {
+        $connection.Connect([Net.IPAddress]::Loopback,[int]$port)
+        $bridgeReady = $true
+        break
+    } catch [Net.Sockets.SocketException] {
+        Start-Sleep -Milliseconds 250
+    } finally { $connection.Dispose() }
+}
+if (-not $bridgeReady) { throw 'Spotify Uncensor archive service did not start.' }
+if (-not $NoRestart) {
+    & $spice restart
+    if ($LASTEXITCODE -ne 0) { throw 'Spicetify could not restart Spotify.' }
+}
 
 Write-Host "Installed. Restart Spotify if needed; click Spotify Uncensor in the top bar." -ForegroundColor Green
